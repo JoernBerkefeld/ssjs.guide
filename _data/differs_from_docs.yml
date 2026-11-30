@@ -4922,6 +4922,56 @@
       }
     } catch (e) { Platform.Response.Write("ERROR: " + Platform.Function.Stringify(e) + "\n"); }
     </script>
+- name: "new Date(otherDate)"
+  url: "/ecmascript-builtins/date-methods/#date-constructor"
+  officialUrl: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/Date"
+  tagline: "drops the milliseconds"
+  part: "ecmascript"
+  category: "ECMAScript Builtins"
+  object: "Date"
+  severity: "medium"
+  discrepancy: "B3"
+  anchor: "new-dateotherdate-drops-the-milliseconds"
+  body: |
+    MDN specifies that passing a `Date` object to the constructor copies its full timestamp. In the SFMC engine the copy **loses the milliseconds**: a date holding 1234567890123 ms is copied as **1234567890000**. A date without milliseconds is copied exactly. Use `new Date(d.getTime())`, which keeps them. See [Date constructor](/ecmascript-builtins/date-methods/#date-constructor).
+  testScript: |
+    <script runat="server">
+    Platform.Load("core", "1.1.5");
+
+    /*
+     * Chapter: Date constructor — ES3, partial
+     *
+     * Proves:
+     *   1. new Date(ms) keeps the exact epoch value, including milliseconds.
+     *   2. DEVIATION from the ECMAScript spec, marked "DEV":
+     *        - new Date(otherDate) drops the milliseconds; the spec copies the
+     *          full timestamp.
+     *   3. Copying a date that has no milliseconds is exact.
+     *   4. The recommended workaround new Date(d.getTime()) copies exactly.
+     *
+     * EXPECTED OUTPUT: every line starts with PASS.
+     */
+
+    function assert(id, actual, expected) {
+        var got;
+        try { got = String(actual); } catch (ex) { got = "THREW: " + ex.message; }
+        Platform.Response.Write((got === String(expected) ? "PASS " : "FAIL ") + id + " -> [" + got + "]\n");
+    }
+
+    /* 1. Construction from an epoch value. */
+    var source = new Date(1234567890123);
+    assert("typeof new Date(ms) is object", typeof source, "object");
+    assert("new Date(1234567890123).getTime() keeps the milliseconds", source.getTime(), "1234567890123");
+
+    /* 2. DEVIATION — copying a Date object drops the milliseconds. */
+    assert("DEV new Date(otherDate).getTime() is 1234567890000 (spec: 1234567890123)", new Date(source).getTime(), "1234567890000");
+
+    /* 3. Nothing is lost when the source has no milliseconds. */
+    assert("copy of a whole-second date is exact", new Date(new Date(1609459200000)).getTime(), "1609459200000");
+
+    /* 4. Workaround. */
+    assert("workaround new Date(d.getTime()) keeps the milliseconds", new Date(source.getTime()).getTime(), "1234567890123");
+    </script>
 - name: "Date.now()"
   url: "/ecmascript-builtins/date-methods/#now"
   officialUrl: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now"
@@ -5323,7 +5373,7 @@
   discrepancy: "B2"
   anchor: "object-statics-missing"
   body: |
-    MDN documents a large set of `Object` statics. In the SFMC Jint engine only `Object.defineProperty` and `Object.getPrototypeOf` are present and working — **`keys`, `values`, `entries`, `assign`, `create`, `freeze`, `isFrozen`, `defineProperties`, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, `seal`, `isSealed`, `preventExtensions`, and `isExtensible` are all `undefined`**. Use a `for...in` loop with `hasOwnProperty` for key/value enumeration; there is no runtime immutability or extensibility control. See [Object Methods](/ecmascript-builtins/object-methods/) for per-member workarounds.
+    MDN documents a large set of `Object` statics. In the SFMC Jint engine only `Object.defineProperty` and `Object.getPrototypeOf` are present and working — **`hasOwn`, `keys`, `values`, `entries`, `assign`, `create`, `freeze`, `isFrozen`, `defineProperties`, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, `seal`, `isSealed`, `preventExtensions`, and `isExtensible` are all `undefined`**. Use a `for...in` loop with `hasOwnProperty` for key/value enumeration; there is no runtime immutability or extensibility control. See [Object Methods](/ecmascript-builtins/object-methods/) for per-member workarounds.
   testScript: |
     <script runat="server">
     Platform.Load("core", "1.1.5");

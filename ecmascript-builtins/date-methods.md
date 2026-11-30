@@ -4,15 +4,15 @@ title: Date Methods
 parent: ECMAScript Built-ins
 parent_url: /ecmascript-builtins/
 permalink: /ecmascript-builtins/date-methods/
-description: Date prototype methods and statics in SSJS — value-confirmed getters and string conversions (ES3), the getMilliseconds off-by-one bug, Date.now returning a Date object, Date.parse never returning NaN, and the missing toISOString.
+description: Date constructor, prototype methods and statics in SSJS — value-confirmed getters and string conversions (ES3), the milliseconds lost when copying a Date, the getMilliseconds off-by-one bug, Date.now returning a Date object, Date.parse never returning NaN, and the missing toISOString.
 verification: verified
 test_scripts: complete
 differs_from_docs: true
 ---
 
-`Date` is available in SSJS and constructible (`new Date(...)`). Every member below was **runtime-proven on a live CloudPage** against the SFMC JINT engine and cross-checked with MDN. The instance getters and string conversions behave as expected, but several statics differ from the ECMAScript spec: **`Date.now()` returns a `Date` object instead of a number**, **`Date.parse()` returns `0` (never `NaN`) for unparseable strings**, and `getMilliseconds` is frequently off by one. `toISOString` is missing. All working members are ES3 except `Date.now` (ES5).
+`Date` is available in SSJS and constructible (`new Date(...)`). Every member below was **runtime-proven on a live CloudPage** against the SFMC JINT engine and cross-checked with MDN. The instance getters and string conversions behave as expected, but copying a date and several statics differ from the ECMAScript spec: **`new Date(otherDate)` drops the milliseconds**, **`Date.now()` returns a `Date` object instead of a number**, **`Date.parse()` returns `0` (never `NaN`) for unparseable strings**, and `getMilliseconds` is frequently off by one. `toISOString` is missing. All working members are ES3 except `Date.now` (ES5).
 
-{% include differs-from-mdn.html content="In the SFMC engine `Date.now()` returns a **Date object**, not a number; `Date.parse()` returns **`0`** (the epoch) instead of **`NaN`** for invalid strings; and date-only ISO strings (`\"2026-06-18\"`) parse as **local** midnight, not UTC. See the notes on each member below." %}
+{% include differs-from-mdn.html content="In the SFMC engine `new Date(otherDate)` **drops the milliseconds**; `Date.now()` returns a **Date object**, not a number; `Date.parse()` returns **`0`** (the epoch) instead of **`NaN`** for invalid strings; and date-only ISO strings (`\"2026-06-18\"`) parse as **local** midnight, not UTC. See the notes on each member below." %}
 
 ## Status legend
 
@@ -26,6 +26,7 @@ differs_from_docs: true
 
 | Member | ES | Status | Notes |
 |--------|----|--------|-------|
+| [`new Date(value)`](#date-constructor) | ES3 | ⚠️ Partial | Copying a `Date` object drops the milliseconds — use `new Date(d.getTime())` |
 | [`getFullYear()`](#getfullyear) | ES3 | ✅ Works | |
 | [`getMonth()`](#getmonth) | ES3 | ✅ Works | 0 = January |
 | [`getDate()`](#getdate) | ES3 | ✅ Works | Day of month 1–31 |
@@ -56,6 +57,21 @@ differs_from_docs: true
 | [`toJSON()`](#tojson) | ES5 | ❌ Missing | Absent (depends on `toISOString`) |
 
 ---
+
+## Date constructor {#date-constructor}
+
+`(ES3)` — ⚠️ Partial. `new Date(ms)` keeps the exact epoch value, but passing another `Date` object **drops its milliseconds**.
+
+{% include differs-from-mdn.html content="Runtime-verified: copying a date that holds 1234567890123 ms with `new Date(otherDate)` gives **1234567890000**. MDN specifies a copy of the full timestamp. A date without milliseconds is copied exactly. Tested on an Engagement CloudPage before Core loading, with Core 1.1.1 and with Core 1.1.5 (2026-11-30)." %}
+
+```javascript
+var d = new Date(1234567890123);
+
+new Date(d).getTime();             // ⚠️ 1234567890000 — milliseconds lost
+new Date(d.getTime()).getTime();   // ✅ 1234567890123 — exact copy
+```
+
+{% include test-script.html bundle="ecmascript-builtins--date-methods" chapter="date-constructor" label="Show test script — copying a Date drops the milliseconds" %}
 
 ## getFullYear {#getfullyear}
 

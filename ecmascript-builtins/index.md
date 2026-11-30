@@ -165,7 +165,7 @@ The ES3 `Math` members below work natively; `Math.max` / `Math.min` have argumen
 
 ### Global Functions
 
-Standard ECMAScript global functions (not SFMC-specific) — callable without any namespace. The table also lists `structuredClone`, a host-provided Web API rather than an ECMAScript built-in.
+Standard ECMAScript global functions (not SFMC-specific) — callable without any namespace. The table also lists `structuredClone`, `URL` and `URLSearchParams`, which are host-provided Web APIs rather than ECMAScript built-ins.
 
 | Function | ES | Status | Notes |
 |----------|----|--------|-------|
@@ -181,6 +181,8 @@ Standard ECMAScript global functions (not SFMC-specific) — callable without an
 | [`escape(str)`](/ecmascript-builtins/global-functions/#escape) | ES3 | ❌ Missing | `undefined`; use `encodeURIComponent` |
 | [`unescape(str)`](/ecmascript-builtins/global-functions/#unescape) | ES3 | ❌ Missing | `undefined`; use `decodeURIComponent` |
 | [`structuredClone`](/ecmascript-builtins/global-functions/#structuredclone) | N/A (Web API) | ❌ Missing | Not available natively; host-provided Web API |
+| [`URL`](/ecmascript-builtins/global-functions/#url) | N/A (Web API) | ❌ Missing | `undefined`; `new` throws — split URLs with `indexOf` and `substring` |
+| [`URLSearchParams`](/ecmascript-builtins/global-functions/#urlsearchparams) | N/A (Web API) | ❌ Missing | `undefined`; `new` throws — build query strings with `encodeURIComponent` |
 
 ### Global Values
 
@@ -228,6 +230,7 @@ These top-level objects/types postdate the engine's ES3/ES5 baseline and are ent
 | [`Object.prototype.propertyIsEnumerable(v)`](/ecmascript-builtins/object-methods/#propertyisenumerable) | ES3 | ⚠️ Partial | Broken — always returns `false`; use `hasOwnProperty` |
 | [`Object.defineProperty(obj, prop, desc)`](/ecmascript-builtins/object-methods/#defineproperty) | ES5 | ✅ Works | Static method |
 | [`Object.getPrototypeOf(obj)`](/ecmascript-builtins/object-methods/#getprototypeof) | ES5 | ✅ Works | Static method |
+| [`Object.hasOwn(obj, prop)`](/ecmascript-builtins/object-methods/#hasown) | ES2022 | ❌ Missing | Use `obj.hasOwnProperty(prop)` |
 | [`Object.keys(obj)`](/ecmascript-builtins/object-methods/#keys) | ES5 | ❌ Missing | Use `for...in` with `hasOwnProperty` |
 | [`Object.values(obj)`](/ecmascript-builtins/object-methods/#values) | ES6 | ❌ Missing | Use `for...in` with `hasOwnProperty` |
 | [`Object.entries(obj)`](/ecmascript-builtins/object-methods/#entries) | ES6 | ❌ Missing | Use `for...in` with `hasOwnProperty` |
@@ -270,6 +273,7 @@ Value-confirmed `Date` members — see [Date Methods](/ecmascript-builtins/date-
 
 | Method | ES | Status | Notes |
 |--------|----|--------|-------|
+| [`new Date(value)`](/ecmascript-builtins/date-methods/#date-constructor) | ES3 | ⚠️ Partial | Copying a `Date` object drops the milliseconds — use `new Date(d.getTime())` |
 | [`Date.prototype.getFullYear()`](/ecmascript-builtins/date-methods/#getfullyear) | ES3 | ✅ Works | |
 | [`Date.prototype.getMonth()`](/ecmascript-builtins/date-methods/#getmonth) | ES3 | ✅ Works | 0-based |
 | [`Date.prototype.getDate()`](/ecmascript-builtins/date-methods/#getdate) | ES3 | ✅ Works | |
@@ -321,7 +325,7 @@ The native `JSON` object is unavailable — see [JSON](/ecmascript-builtins/json
 
 | Page | Description |
 |------|-------------|
-| [Global Functions](/ecmascript-builtins/global-functions/) | URI encode/decode functions (form-urlencoded quirks) and the missing `escape`/`unescape` |
+| [Global Functions](/ecmascript-builtins/global-functions/) | URI encode/decode functions (form-urlencoded quirks) and the missing `escape`/`unescape`, `structuredClone`, `URL` and `URLSearchParams` |
 | [Global Values](/ecmascript-builtins/global-values/) | `undefined`, `NaN`, the broken `Infinity`, and the missing `globalThis` |
 | [Boolean](/ecmascript-builtins/boolean/) | The `Boolean` constructor — falsy negative numbers, falsy `[]`, and the boxed-object `True`/`False` quirk |
 | [Symbol](/ecmascript-builtins/symbol/) | Not available (ES6) — no unique primitives or iterator protocol |
@@ -340,6 +344,6 @@ The native `JSON` object is unavailable — see [JSON](/ecmascript-builtins/json
 | [Number Methods](/ecmascript-builtins/number-methods/) | Number methods, constants, and global numeric functions |
 | [Object Methods](/ecmascript-builtins/object-methods/) | `hasOwnProperty`, `defineProperty`, and missing Object statics |
 | [Function Methods](/ecmascript-builtins/function-methods/) | Native `call` / `apply`, the `arguments` object and `Function()` constructor, the `bind` (`bindFn`) helper, and the broken `.length` / `.name` / `toString` / `constructor` members |
-| [Date Methods](/ecmascript-builtins/date-methods/) | Value-confirmed `Date` getters, string conversions, and `Date.UTC` |
+| [Date Methods](/ecmascript-builtins/date-methods/) | The `Date` constructor (copying a date drops the milliseconds), value-confirmed getters, string conversions, and `Date.UTC` |
 | [Regular Expressions](/ecmascript-builtins/regular-expressions/) | `RegExp` `test`, `exec`, and the `source` / `global` / `lastIndex` accessors (`ignoreCase` / `multiline` are `undefined` in SFMC; the constructor ignores its `flags` argument) |
 | [JSON](/ecmascript-builtins/json/) | `JSON.parse` / `JSON.stringify` are unavailable — use `Platform.Function.ParseJSON` / `Platform.Function.Stringify` |

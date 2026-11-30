@@ -3,7 +3,7 @@ layout: page
 title: Global Functions
 parent: ECMAScript Built-ins
 parent_url: /ecmascript-builtins/
-description: The standard ECMAScript global functions in SSJS — URI encoding/decoding works but with x-www-form-urlencoded quirks (space becomes +, lowercase hex), while the legacy escape/unescape are missing entirely.
+description: The standard ECMAScript global functions in SSJS — URI encoding/decoding works but with x-www-form-urlencoded quirks (space becomes +, lowercase hex), while the legacy escape/unescape and the Web APIs structuredClone, URL and URLSearchParams are missing entirely.
 verification: verified
 differs_from_docs: true
 redirect_from:
@@ -34,6 +34,8 @@ The new `structuredClone` assertion scripts derive from runtime evidence dated 2
 | [`escape(str)`](#escape) | ES3 (Annex B) | ❌ Missing | `undefined`; use `encodeURIComponent` |
 | [`unescape(str)`](#unescape) | ES3 (Annex B) | ❌ Missing | `undefined`; use `decodeURIComponent` |
 | [`structuredClone`](#structuredclone) | N/A (Web API) | ❌ Missing | Not available natively; host-provided Web API |
+| [`URL`](#url) | N/A (Web API) | ❌ Missing | `undefined`; `new` throws — split URLs with `indexOf` and `substring` |
+| [`URLSearchParams`](#urlsearchparams) | N/A (Web API) | ❌ Missing | `undefined`; `new` throws — build query strings with `encodeURIComponent` |
 
 ---
 
@@ -134,6 +136,34 @@ decodeURIComponent("a%20b");    // use this instead
 {% include test-script.html bundle="ecmascript-builtins--global-functions" chapter="unicorn-native-absence-structuredclone-precore" label="Show test script — before Core" %}
 {% include test-script.html bundle="ecmascript-builtins--global-functions" chapter="unicorn-native-absence-structuredclone-core111" label="Show test script — Core 1.1.1" %}
 {% include test-script.html bundle="ecmascript-builtins--global-functions" chapter="unicorn-native-absence-structuredclone-core115" label="Show test script — Core 1.1.5" %}
+
+## URL {#url}
+
+**Missing natively.** `URL` is `undefined`, and `new URL(...)` throws *"Unknown type: URL"*. It is a Web API, not an ECMAScript built-in. Tested on an Engagement CloudPage before Core loading, with Core 1.1.1 and with Core 1.1.5 (2026-11-30).
+
+Split a URL with `indexOf` and `substring`. To read the URL of the current page, use [`Request.URL()`](/core-library/request/).
+
+```javascript
+var address = "https://example.com/page?id=42";
+var mark = address.indexOf("?");                // check for -1 if the URL may have no query string
+address.substring(0, mark);                     // "https://example.com/page"
+address.substring(mark + 1, address.length);    // "id=42"
+```
+
+{% include test-script.html bundle="ecmascript-builtins--global-functions" chapter="url" %}
+
+## URLSearchParams {#urlsearchparams}
+
+**Missing natively.** `URLSearchParams` is `undefined`, and `new URLSearchParams(...)` throws *"Unknown type: URLSearchParams"*. It is a Web API, not an ECMAScript built-in. Tested on an Engagement CloudPage before Core loading, with Core 1.1.1 and with Core 1.1.5 (2026-11-30).
+
+Build a query string from [`encodeURIComponent`](#encodeuricomponent) pairs (a space becomes `+`). To read a query parameter of the current page, use [`Request.GetQueryStringParameter(name)`](/core-library/request/).
+
+```javascript
+var query = encodeURIComponent("name") + "=" + encodeURIComponent("Jane Doe") +
+    "&" + encodeURIComponent("id") + "=" + encodeURIComponent("42");   // "name=Jane+Doe&id=42"
+```
+
+{% include test-script.html bundle="ecmascript-builtins--global-functions" chapter="url" %}
 
 ## See Also
 

@@ -572,6 +572,25 @@ Never compare or store sub-second precision from a `Date`. Round to whole second
 
 ---
 
+## new Date(otherDate) Drops the Milliseconds {#date-copy-drops-milliseconds}
+
+**Severity: Medium** — a copied date silently differs from the original
+
+Copying a `Date` object with `new Date(otherDate)` loses its milliseconds. Standard JavaScript copies the full timestamp.
+
+```javascript
+var d = new Date(1234567890123);
+
+new Date(d).getTime();             // ❌ 1234567890000
+new Date(d.getTime()).getTime();   // ✅ 1234567890123
+```
+
+Copy dates with `new Date(d.getTime())`. See the [Date constructor](/ecmascript-builtins/date-methods/#date-constructor) and [Differs from Official Docs](/engine-limitations/differs-from-docs/#new-dateotherdate-drops-the-milliseconds).
+
+{% include test-script.html bundle="ecmascript-builtins--date-methods" chapter="date-constructor" %}
+
+---
+
 ## Date.now() Returns a Date Object, Not a Number {#date-now-returns-date-object}
 
 **Severity: Medium** — type mismatch breaks numeric code

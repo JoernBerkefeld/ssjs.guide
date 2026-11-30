@@ -4062,6 +4062,27 @@
     "description": "Listed return type is reference-only, not produced in SSJS."
   },
   {
+    "name": "Object.hasOwn",
+    "url": "/ecmascript-builtins/object-methods/#hasown",
+    "section": "ECMAScript Builtins",
+    "type": "method",
+    "description": "Listed return type is reference-only, not produced in SSJS."
+  },
+  {
+    "name": "Global.URL",
+    "url": "/ecmascript-builtins/global-functions/#url",
+    "section": "ECMAScript Builtins",
+    "type": "method",
+    "description": "Listed return type is reference-only, not produced in SSJS."
+  },
+  {
+    "name": "Global.URLSearchParams",
+    "url": "/ecmascript-builtins/global-functions/#urlsearchparams",
+    "section": "ECMAScript Builtins",
+    "type": "method",
+    "description": "Listed return type is reference-only, not produced in SSJS."
+  },
+  {
     "name": "String.replaceAll",
     "url": "/ecmascript-builtins/string-methods/#replaceall",
     "section": "ECMAScript Builtins",

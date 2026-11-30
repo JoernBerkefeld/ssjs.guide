@@ -17,6 +17,45 @@
 # interleave their evaluation in the Jint engine and pair labels with the
 # wrong values.
 
+date-constructor: |
+  <script runat="server">
+  Platform.Load("core", "1.1.5");
+
+  /*
+   * Chapter: Date constructor — ES3, partial
+   *
+   * Proves:
+   *   1. new Date(ms) keeps the exact epoch value, including milliseconds.
+   *   2. DEVIATION from the ECMAScript spec, marked "DEV":
+   *        - new Date(otherDate) drops the milliseconds; the spec copies the
+   *          full timestamp.
+   *   3. Copying a date that has no milliseconds is exact.
+   *   4. The recommended workaround new Date(d.getTime()) copies exactly.
+   *
+   * EXPECTED OUTPUT: every line starts with PASS.
+   */
+
+  function assert(id, actual, expected) {
+      var got;
+      try { got = String(actual); } catch (ex) { got = "THREW: " + ex.message; }
+      Platform.Response.Write((got === String(expected) ? "PASS " : "FAIL ") + id + " -> [" + got + "]\n");
+  }
+
+  /* 1. Construction from an epoch value. */
+  var source = new Date(1234567890123);
+  assert("typeof new Date(ms) is object", typeof source, "object");
+  assert("new Date(1234567890123).getTime() keeps the milliseconds", source.getTime(), "1234567890123");
+
+  /* 2. DEVIATION — copying a Date object drops the milliseconds. */
+  assert("DEV new Date(otherDate).getTime() is 1234567890000 (spec: 1234567890123)", new Date(source).getTime(), "1234567890000");
+
+  /* 3. Nothing is lost when the source has no milliseconds. */
+  assert("copy of a whole-second date is exact", new Date(new Date(1609459200000)).getTime(), "1609459200000");
+
+  /* 4. Workaround. */
+  assert("workaround new Date(d.getTime()) keeps the milliseconds", new Date(source.getTime()).getTime(), "1234567890123");
+  </script>
+
 getfullyear: |
   <script runat="server">
   Platform.Load("core", "1.1.5");

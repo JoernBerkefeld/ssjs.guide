@@ -4782,6 +4782,20 @@
   differsFromDocs: false
   deprecated: false
   description: "Listed return type is reference-only, not produced in SSJS."
+- name: "Object.hasOwn()"
+  sortKey: "object.hasown"
+  section: "ECMAScript Builtins"
+  returnType: "boolean"
+  url: "/ecmascript-builtins/object-methods/#hasown"
+  anchorId: "fn-object-hasown"
+  status: "missing"
+  es: "6"
+  polyfill: false
+  polyfillUrl: ""
+  verified: true
+  differsFromDocs: false
+  deprecated: false
+  description: "Listed return type is reference-only, not produced in SSJS."
 - name: "Object.isExtensible()"
   sortKey: "object.isextensible"
   section: "ECMAScript Builtins"
@@ -7694,6 +7708,20 @@
   differsFromDocs: true
   deprecated: false
   description: "The URIError subtype constructor is present in SSJS."
+- name: "URL()"
+  sortKey: "url"
+  section: "ECMAScript Builtins"
+  returnType: "object"
+  url: "/ecmascript-builtins/global-functions/#url"
+  anchorId: "fn-url"
+  status: "missing"
+  es: "6"
+  polyfill: false
+  polyfillUrl: ""
+  verified: true
+  differsFromDocs: false
+  deprecated: false
+  description: "Listed return type is reference-only, not produced in SSJS."
 - name: "Platform.Function.UrlEncode()"
   sortKey: "urlencode"
   section: "Platform Functions"
@@ -7708,6 +7736,20 @@
   differsFromDocs: true
   deprecated: false
   description: "Percent-encodes only the query string after the first question mark…"
+- name: "URLSearchParams()"
+  sortKey: "urlsearchparams"
+  section: "ECMAScript Builtins"
+  returnType: "object"
+  url: "/ecmascript-builtins/global-functions/#urlsearchparams"
+  anchorId: "fn-urlsearchparams"
+  status: "missing"
+  es: "6"
+  polyfill: false
+  polyfillUrl: ""
+  verified: true
+  differsFromDocs: false
+  deprecated: false
+  description: "Listed return type is reference-only, not produced in SSJS."
 - name: "Platform.Variable.GetValue()"
   sortKey: "variable.getvalue"
   section: "Platform Objects"

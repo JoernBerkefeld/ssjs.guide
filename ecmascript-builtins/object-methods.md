@@ -9,7 +9,7 @@ verification: verified
 differs_from_docs: true
 ---
 
-`hasOwnProperty`, `toString`, `valueOf` (ES3), `Object.defineProperty` and `Object.getPrototypeOf` (ES5) work in SSJS. `Object.prototype.isPrototypeOf` **hangs the engine** and `propertyIsEnumerable` is **broken**. Every other ES5/ES6 `Object` static (`keys`, `values`, `entries`, `assign`, `create`, `freeze`, `getOwnPropertyNames`, …) is **missing** — use `for...in` with `hasOwnProperty`.
+`hasOwnProperty`, `toString`, `valueOf` (ES3), `Object.defineProperty` and `Object.getPrototypeOf` (ES5) work in SSJS. `Object.prototype.isPrototypeOf` **hangs the engine** and `propertyIsEnumerable` is **broken**. Every other `Object` static on this page (`hasOwn`, `keys`, `values`, `entries`, `assign`, `create`, `freeze`, `getOwnPropertyNames`, …) is **missing** — use `for...in` with `hasOwnProperty`.
 
 The new `Object.groupBy` assertion scripts derive from runtime evidence dated 2026-09-06 and are statically checked, not executed live. See the shared [native-absence evidence scope](/ecmascript-builtins/#native-absence-scope) for contexts and limits.
 
@@ -32,6 +32,7 @@ The new `Object.groupBy` assertion scripts derive from runtime evidence dated 20
 | [`Object.prototype.propertyIsEnumerable(prop)`](#propertyisenumerable) | ES3 | ⚠️ Partial | Broken — always returns `false` |
 | [`Object.defineProperty(obj, prop, descriptor)`](#defineproperty) | ES5 | ✅ Works | |
 | [`Object.getPrototypeOf(obj)`](#getprototypeof) | ES5 | ✅ Works | |
+| [`Object.hasOwn(obj, prop)`](#hasown) | ES2022 | ❌ Missing | Use `obj.hasOwnProperty(prop)` |
 | [`Object.keys(obj)`](#keys) | ES5 | ❌ Missing | `for...in` with `hasOwnProperty` |
 | [`Object.values(obj)`](#values) | ES6 | ❌ Missing | `for...in` with `hasOwnProperty` |
 | [`Object.entries(obj)`](#entries) | ES6 | ❌ Missing | `for...in` with `hasOwnProperty` |
@@ -144,6 +145,19 @@ Write(typeof proto);   // object
 
 {% include test-script.html bundle="ecmascript-builtins--object-methods" chapter="getprototypeof" %}
 
+## hasOwn {#hasown}
+
+`(ES2022)` — ❌ Missing. `Object.hasOwn` is `undefined`, and calling it throws *"Object expected: hasOwn"*. Use [`hasOwnProperty`](#hasownproperty) instead. If the object might have its own property named `hasOwnProperty`, borrow the method with `call`. Tested on an Engagement CloudPage before Core loading, with Core 1.1.1 and with Core 1.1.5 (2026-11-30).
+
+```javascript
+var record = { a: 1 };
+
+record.hasOwnProperty("a");                           // true
+Object.prototype.hasOwnProperty.call(record, "a");    // true, even if record has its own hasOwnProperty
+```
+
+{% include test-script.html bundle="ecmascript-builtins--object-methods" chapter="hasown" %}
+
 ## keys {#keys}
 
 `(ES5)` — ❌ Missing. {% include method-status.html status="verified" differs=true %} Use a `for...in` loop with `hasOwnProperty`.
@@ -156,7 +170,7 @@ function keys(obj) {
 }
 ```
 
-{% include differs-from-mdn.html content="MDN documents a large set of `Object` statics. In the SFMC Jint engine only `Object.defineProperty` and `Object.getPrototypeOf` are present and working — `keys`, `values`, `entries`, `assign`, `create`, `freeze`, `isFrozen`, `defineProperties`, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, `seal`, `isSealed`, `preventExtensions`, and `isExtensible` are all `undefined`. Use a `for...in` loop with `hasOwnProperty` for key/value enumeration." %}
+{% include differs-from-mdn.html content="MDN documents a large set of `Object` statics. In the SFMC Jint engine only `Object.defineProperty` and `Object.getPrototypeOf` are present and working — `hasOwn`, `keys`, `values`, `entries`, `assign`, `create`, `freeze`, `isFrozen`, `defineProperties`, `getOwnPropertyNames`, `getOwnPropertyDescriptor`, `seal`, `isSealed`, `preventExtensions`, and `isExtensible` are all `undefined`. Use a `for...in` loop with `hasOwnProperty` for key/value enumeration." %}
 
 {% include test-script.html bundle="ecmascript-builtins--object-methods" chapter="keys" %}
 

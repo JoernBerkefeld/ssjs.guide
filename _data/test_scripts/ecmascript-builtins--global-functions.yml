@@ -9,7 +9,9 @@
 # The three excluded chapters are derived from runtime evidence 2026-09-06;
 # their assertion scripts are statically checked, not executed live.
 # The excluded chapters use canonical helpers; the legacy helper rule below
-# applies only to the existing chapters.
+# applies only to the existing chapters. The url chapter also uses the
+# canonical helpers; it last ran green on 2026-11-30 (also without the Core
+# load and with Core 1.1.1).
 #
 # AUTHORING RULE: report each assertion on its own Platform.Response.Write
 # call. Concatenating several independent expressions into one Write can
@@ -502,4 +504,56 @@ eval: |
 
   /* 5. Bare-name Core globals loaded via Platform.Load are visible inside eval. */
   assert("eval('Stringify({a:1})') uses the Core global", String(eval("Stringify({a:1})")), "{\"a\":1}");
+  </script>
+
+url: |
+  <script runat="server">
+  Platform.Load("core", "1.1.5");
+
+  /*
+   * Chapter: URL / URLSearchParams — Missing (Web APIs)
+   *
+   * Uses the canonical value-based helpers.
+   *
+   * Proves:
+   *   1. URL and URLSearchParams are undefined, and constructing them throws.
+   *   2. Workaround: a query string is built from encodeURIComponent pairs
+   *      (a space becomes +, see the encodeURIComponent chapter).
+   *   3. Workaround: indexOf and substring split a URL at its query string.
+   *
+   * EXPECTED OUTPUT: every line starts with PASS.
+   */
+
+  function assert(id, actual, expected) {
+      var got;
+      try { got = String(actual); } catch (ex) { got = "THREW: " + ex.message; }
+      Platform.Response.Write((got === String(expected) ? "PASS " : "FAIL ") + id + " -> [" + got + "]\n");
+  }
+  function assertThrows(id, fn) {
+      var threw = false, msg = "";
+      try { fn(); } catch (ex) { threw = true; msg = ex.message; }
+      Platform.Response.Write((threw ? "PASS " : "FAIL ") + id + " -> " + (threw ? "threw: " + msg : "did NOT throw") + "\n");
+  }
+
+  /* 1. Native absence. Unbound names are only read inside guarded functions. */
+  function typeOfUrl() {
+      try { return typeof URL; } catch (ex) { return "THREW: " + ex.message; }
+  }
+  function typeOfSearchParams() {
+      try { return typeof URLSearchParams; } catch (ex) { return "THREW: " + ex.message; }
+  }
+  assert("DEV typeof URL is undefined (Web API: function)", typeOfUrl(), "undefined");
+  assert("DEV typeof URLSearchParams is undefined (Web API: function)", typeOfSearchParams(), "undefined");
+  assertThrows("DEV new URL() throws (Web API: URL object)", function () { return new URL("https://example.com/"); });
+  assertThrows("DEV new URLSearchParams() throws (Web API: URLSearchParams object)", function () { return new URLSearchParams("a=1"); });
+
+  /* 2. Workaround: build a query string. */
+  var query = encodeURIComponent("name") + "=" + encodeURIComponent("Jane Doe") + "&" + encodeURIComponent("id") + "=" + encodeURIComponent("42");
+  assert("workaround builds name=Jane+Doe&id=42", query, "name=Jane+Doe&id=42");
+
+  /* 3. Workaround: split a URL at the question mark. */
+  var address = "https://example.com/page?id=42";
+  var mark = address.indexOf("?");
+  assert("workaround reads the part before the query string", address.substring(0, mark), "https://example.com/page");
+  assert("workaround reads the query string", address.substring(mark + 1, address.length), "id=42");
   </script>
