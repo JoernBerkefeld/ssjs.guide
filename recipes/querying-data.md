@@ -6,6 +6,8 @@ parent_url: /recipes/
 description: Read rows from a Data Extension with a filter — Lookup, LookupRows, LookupOrderedRows, Rows.Lookup, Rows.Retrieve and WSProxy side by side, with a SQL-to-filter cheat sheet.
 claims_verified: true
 test_scripts: complete
+post_image: /assets/images/querying-data.jpg
+post_image_alt: "Querying data in Marketing Cloud: a SQL SELECT goes into the SQL Converter, which turns it into SSJS, AMPscript or Handlebars and back"
 ---
 
 SSJS has six ways to read a Data Extension, and none of them looks like the SQL you write in an Automation Studio query. This page puts them side by side and shows how a SQL `WHERE` clause turns into each method's filter.
