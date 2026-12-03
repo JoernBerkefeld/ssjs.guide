@@ -4,6 +4,8 @@ title: Where SSJS and JavaScript Can Be Saved
 parent: Recipes
 parent_url: /recipes/
 description: Which Content Builder, CloudPages and script activity types keep server-side JavaScript and a client-side script tag when you save them, by REST API and in the editor.
+post_image: /assets/images/code-persistence.jpg
+post_image_alt: "Brandy the fox holds a magnifying glass over a code editor marked Saved, asking: is your code still there after Save?"
 ---
 
 You save an email, a content block, a CloudPage or a script activity and Marketing Cloud Engagement says the save worked. That does not mean all of your code is still in it. This page shows which types store SSJS and client-side JavaScript as you wrote it.
